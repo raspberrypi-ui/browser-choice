@@ -1,5 +1,5 @@
-/*
-Copyright (c) 2018 Raspberry Pi (Trading) Ltd.
+/*============================================================================
+Copyright (c) 2026 Raspberry Pi (Trading) Ltd.
 All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -23,7 +23,7 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
 ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-*/
+============================================================================*/
 
 #define _GNU_SOURCE
 #include <string.h>
@@ -145,7 +145,6 @@ static PkResults *error_handler (PkTask *task, PkClient *client, GAsyncResult *r
     return results;
 }
 
-
 /*----------------------------------------------------------------------------*/
 /* Progress / error box                                                       */
 /*----------------------------------------------------------------------------*/
@@ -190,18 +189,6 @@ static void message (char *msg, int type)
 
     gtk_widget_show (msg_dlg);
 }
-
-static void quit (GtkButton *button, gpointer data)
-{
-    if (msg_dlg)
-    {
-        gtk_widget_destroy (GTK_WIDGET (msg_dlg));
-        msg_dlg = NULL;
-    }
-
-    gtk_main_quit ();
-}
-
 
 /*----------------------------------------------------------------------------*/
 /* Handlers for asynchronous install sequence                                 */
@@ -343,6 +330,10 @@ static void progress (PkProgress *progress, PkProgressType type, gpointer data)
     }
 }
 
+/*----------------------------------------------------------------------------*/
+/* Button handlers                                                            */
+/*----------------------------------------------------------------------------*/
+
 static void install (GtkButton *button, gpointer data)
 {
     gtk_widget_destroy (main_wd);
@@ -366,6 +357,16 @@ static void install (GtkButton *button, gpointer data)
     else g_idle_add (refresh_cache, NULL);
 }
 
+static void quit (GtkButton *button, gpointer data)
+{
+    if (msg_dlg)
+    {
+        gtk_widget_destroy (GTK_WIDGET (msg_dlg));
+        msg_dlg = NULL;
+    }
+
+    gtk_main_quit ();
+}
 
 /*----------------------------------------------------------------------------*/
 /* Main window                                                                */
@@ -373,6 +374,7 @@ static void install (GtkButton *button, gpointer data)
 
 int main (int argc, char *argv[])
 {
+    GtkBuilder *builder;
     GtkWidget *btn;
 
     setlocale (LC_ALL, "");
@@ -383,10 +385,7 @@ int main (int argc, char *argv[])
     // save any URL on the command line
     url = g_strdup_printf ("x-www-browser %s &", argc > 1 ? argv[1] : "");
 
-    // GTK setup
     gtk_init (&argc, &argv);
-
-    GtkBuilder *builder;
 
     builder = gtk_builder_new_from_file (PACKAGE_DATA_DIR "/browser-choice.ui");
 
