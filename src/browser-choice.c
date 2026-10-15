@@ -376,6 +376,10 @@ int main (int argc, char *argv[])
 {
     GtkBuilder *builder;
     GtkWidget *btn;
+    gboolean is_pi;
+
+    if (system ("raspi-config nonint is_pi")) is_pi = FALSE;
+    else is_pi = TRUE;
 
     setlocale (LC_ALL, "");
     bindtextdomain (GETTEXT_PACKAGE, PACKAGE_LOCALE_DIR);
@@ -396,7 +400,7 @@ int main (int argc, char *argv[])
     g_signal_connect (btn, "clicked", G_CALLBACK (install), "chromium");
 
     btn = (GtkWidget *) gtk_builder_get_object (builder, "firefox_btn");
-    g_signal_connect (btn, "clicked", G_CALLBACK (install), "firefox");
+    g_signal_connect (btn, "clicked", G_CALLBACK (install), is_pi ? "firefox" : "firefox-esr");
 
     btn = (GtkWidget *) gtk_builder_get_object (builder, "cancel_btn");
     g_signal_connect (btn, "clicked", G_CALLBACK (quit), NULL);
