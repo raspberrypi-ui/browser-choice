@@ -54,6 +54,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 static GtkWidget *main_wd, *msg_dlg, *msg_msg, *msg_pb, *msg_btn;
 
 gchar *pnames[2];
+char *url;
 int calls;
 
 /*----------------------------------------------------------------------------*/
@@ -290,9 +291,8 @@ static void resolve_done (PkClient *client, GAsyncResult *res, gpointer data)
 static void install_done (PkTask *task, GAsyncResult *res, gpointer data)
 {
     if (!error_handler (task, NULL, res, _("installing packages"))) return;
-    gtk_window_set_title (GTK_WINDOW (msg_dlg), _("Install complete"));
 
-    message (_("Installation complete"), MSG_PAUSE);
+    message (_("Install complete - launching browser..."), MSG_PAUSE);
 
     g_timeout_add_seconds (2, close_end, NULL);
 }
@@ -306,6 +306,9 @@ static gboolean close_end (gpointer data)
     }
 
     gtk_main_quit ();
+
+    // open the newly-installed browser
+    system (url);
     return FALSE;
 }
 
@@ -370,8 +373,6 @@ static void install (GtkButton *button, gpointer data)
 
 int main (int argc, char *argv[])
 {
-    char *buf;
-    int res;
     GtkWidget *btn;
 
     setlocale (LC_ALL, "");
@@ -379,8 +380,10 @@ int main (int argc, char *argv[])
     bind_textdomain_codeset (GETTEXT_PACKAGE, "UTF-8");
     textdomain (GETTEXT_PACKAGE);
 
+    // save any URL on the command line
+    url = g_strdup_printf ("x-www-browser %s &", argc > 1 ? argv[1] : "");
+
     // GTK setup
-    //g_set_prgname ("");
     gtk_init (&argc, &argv);
 
     GtkBuilder *builder;
