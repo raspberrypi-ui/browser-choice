@@ -378,7 +378,7 @@ int main (int argc, char *argv[])
     GtkWidget *btn;
     gboolean is_pi;
 
-    if (system ("raspi-config nonint is_pi")) is_pi = FALSE;
+    if (system ("rcn nonint get_matching_pis XX > /dev/null")) is_pi = FALSE;
     else is_pi = TRUE;
 
     setlocale (LC_ALL, "");

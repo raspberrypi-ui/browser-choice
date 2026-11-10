@@ -9,6 +9,6 @@ Homepage: http://raspberrypi.com/
 
 Package: browser-choice
 Architecture: any
-Depends: ${shlibs:Depends}, ${misc:Depends}, packagekit
+Depends: ${shlibs:Depends}, ${misc:Depends}, packagekit, rcn
 Description: Browser chooser
  Chooses and installs a web browser
