@@ -376,10 +376,9 @@ int main (int argc, char *argv[])
 {
     GtkBuilder *builder;
     GtkWidget *btn;
-    gboolean is_pi;
+    gboolean is_pi = TRUE;
 
     if (system ("rcn nonint get_matching_pis XX > /dev/null")) is_pi = FALSE;
-    else is_pi = TRUE;
 
     setlocale (LC_ALL, "");
     bindtextdomain (GETTEXT_PACKAGE, PACKAGE_LOCALE_DIR);
