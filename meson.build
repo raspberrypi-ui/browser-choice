@@ -2,6 +2,7 @@ project ('browser-choice','c')
 
 share_dir = join_paths(get_option('prefix'), 'share')
 resource_dir = join_paths(share_dir, meson.project_name())
+polkit_dir = join_paths(share_dir, 'polkit-1', 'rules.d')
 
 i18n = import('i18n')
 gettext_package = meson.project_name()
