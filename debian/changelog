@@ -1,3 +1,9 @@
+browser-choice (0.2) trixie; urgency=medium
+
+  * Add polkit rule
+
+ -- Simon Long <simon@raspberrypi.com>  Fri, 13 Nov 2026 16:33:23 +0000
+
 browser-choice (0.1) trixie; urgency=medium
 
   * Initial release
