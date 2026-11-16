@@ -89,14 +89,7 @@ static gboolean net_available (void)
 
 static gboolean clock_synced (void)
 {
-    if (system ("test -e /usr/sbin/ntpd") == 0)
-    {
-        if (system ("ntpq -p | grep -q ^\\*") == 0) return TRUE;
-    }
-    else
-    {
-        if (system ("timedatectl status | grep -q \"synchronized: yes\"") == 0) return TRUE;
-    }
+    if (system ("timedatectl status | grep -q \"synchronized: yes\"") == 0) return TRUE;
     return FALSE;
 }
 
@@ -380,7 +373,7 @@ int main (int argc, char *argv[])
     bind_textdomain_codeset (GETTEXT_PACKAGE, "UTF-8");
     textdomain (GETTEXT_PACKAGE);
 
-    if (!system ("apt-cache show firefox > /dev/null 2>&1")) fff = TRUE;
+    if (system ("apt-cache show firefox > /dev/null 2>&1") == 0) fff = TRUE;
 
     // save any URL on the command line
     url = g_strdup_printf ("x-www-browser %s &", argc > 1 ? argv[1] : "");
