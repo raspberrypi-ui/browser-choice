@@ -45,6 +45,8 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <libintl.h>
 
+#include "activate.h"
+
 #define MSG_PULSE  -1
 #define MSG_PROMPT -2
 #define MSG_PAUSE  -3
@@ -100,14 +102,7 @@ static gboolean clock_synced (void)
 
 static void resync (void)
 {
-    if (system ("test -e /usr/sbin/ntpd") == 0)
-    {
-        system ("sudo /etc/init.d/ntp stop; sudo ntpd -gq; sudo /etc/init.d/ntp start");
-    }
-    else
-    {
-        system ("systemctl -q restart systemd-timesyncd 2> /dev/null");
-    }
+    system ("systemctl -q restart systemd-timesyncd 2> /dev/null");
 }
 
 /*----------------------------------------------------------------------------*/
@@ -376,14 +371,16 @@ int main (int argc, char *argv[])
 {
     GtkBuilder *builder;
     GtkWidget *btn;
-    gboolean is_pi = TRUE;
+    gboolean fff = FALSE;
 
-    if (system ("rcn nonint get_matching_pis XX > /dev/null")) is_pi = FALSE;
+    init_dbus ("prefapps");
 
     setlocale (LC_ALL, "");
     bindtextdomain (GETTEXT_PACKAGE, PACKAGE_LOCALE_DIR);
     bind_textdomain_codeset (GETTEXT_PACKAGE, "UTF-8");
     textdomain (GETTEXT_PACKAGE);
+
+    if (!system ("apt-cache show firefox > /dev/null 2>&1")) fff = TRUE;
 
     // save any URL on the command line
     url = g_strdup_printf ("x-www-browser %s &", argc > 1 ? argv[1] : "");
@@ -399,16 +396,20 @@ int main (int argc, char *argv[])
     g_signal_connect (btn, "clicked", G_CALLBACK (install), "chromium");
 
     btn = (GtkWidget *) gtk_builder_get_object (builder, "firefox_btn");
-    g_signal_connect (btn, "clicked", G_CALLBACK (install), is_pi ? "firefox" : "firefox-esr");
+    g_signal_connect (btn, "clicked", G_CALLBACK (install), fff ? "firefox" : "firefox-esr");
 
     btn = (GtkWidget *) gtk_builder_get_object (builder, "cancel_btn");
     g_signal_connect (btn, "clicked", G_CALLBACK (quit), NULL);
 
     g_object_unref (builder);
 
+    setup_activate (main_wd);
+
     gtk_window_present (GTK_WINDOW (main_wd));
 
     gtk_main ();
+
+    close_dbus ();
 
     return 0;
 }

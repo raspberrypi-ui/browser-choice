@@ -1,3 +1,9 @@
+browser-choice (0.3) trixie; urgency=medium
+
+  * Add activation; remove requirement for raspi-config
+
+ -- Simon Long <simon@raspberrypi.com>  Mon, 16 Nov 2026 07:54:47 +0000
+
 browser-choice (0.2) trixie; urgency=medium
 
   * Add polkit rule
